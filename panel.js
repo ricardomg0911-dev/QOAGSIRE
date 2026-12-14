@@ -1,15 +1,6 @@
-
-/* =====================================
-   1. VERIFICAR SESIÓN
-===================================== */
-
 if (sessionStorage.getItem("sesionRiego") !== "activa") {
     window.location.replace("login.html");
 }
-
-/* =====================================
-   2. VARIABLES DEL SISTEMA
-===================================== */
 
 let riegoActivo = false;
 let nivelAgua = 78;
@@ -18,13 +9,14 @@ let consumo = 0;
 let humedades = [45, 32, 60, 25, 52];
 let temperaturas = [24.5, 26.0, 23.8, 29.1, 25.3];
 
+let puertoSerial = null;
+let lectorSerial = null;
+let escritorSerial = null;
+let esp32Conectado = false;
+
 const modoRiego = document.getElementById("modoRiego");
 const botonRiego = document.getElementById("botonRiego");
 const listaHistorial = document.getElementById("listaHistorial");
-
-/* =====================================
-   3. FECHA Y HORA
-===================================== */
 
 function actualizarFechaHora() {
     const fecha = document.getElementById("fechaHora");
@@ -39,10 +31,6 @@ function actualizarFechaHora() {
 
 actualizarFechaHora();
 setInterval(actualizarFechaHora, 1000);
-
-/* =====================================
-   4. HISTORIAL
-===================================== */
 
 function registrarEvento(titulo, detalle) {
     if (!listaHistorial) return;
@@ -70,10 +58,6 @@ function registrarEvento(titulo, detalle) {
         listaHistorial.lastElementChild.remove();
     }
 }
-
-/* =====================================
-   5. ACTUALIZAR HUMEDAD
-===================================== */
 
 function actualizarHumedad(numero, valor) {
     const lectura = document.getElementById("humedad" + numero);
@@ -108,10 +92,6 @@ function actualizarHumedad(numero, valor) {
     estado.style.color = color;
     estado.textContent = texto;
 }
-
-/* =====================================
-   6. ACTUALIZAR TEMPERATURA
-===================================== */
 
 function actualizarTemperatura(numero, valor) {
     const lectura = document.getElementById("temperatura" + numero);
@@ -149,20 +129,12 @@ function actualizarTemperatura(numero, valor) {
     estado.textContent = texto;
 }
 
-/* =====================================
-   7. ACTUALIZAR LOS 10 SENSORES
-===================================== */
-
 function actualizarTodosLosSensores() {
     for (let i = 0; i < 5; i++) {
         actualizarHumedad(i + 1, humedades[i]);
         actualizarTemperatura(i + 1, temperaturas[i]);
     }
 }
-
-/* =====================================
-   8. SIMULACIÓN DE SENSORES
-===================================== */
 
 function variarLectura(valor, variacion, minimo, maximo) {
     const cambio = (Math.random() * variacion * 2) - variacion;
@@ -175,39 +147,18 @@ function variarLectura(valor, variacion, minimo, maximo) {
 
 function simularSensores() {
     for (let i = 0; i < 5; i++) {
-
         if (riegoActivo) {
-            humedades[i] = variarLectura(
-                humedades[i],
-                2,
-                10,
-                95
-            );
+            humedades[i] = variarLectura(humedades[i], 2, 10, 95);
         } else {
-            humedades[i] = variarLectura(
-                humedades[i],
-                3,
-                10,
-                95
-            );
+            humedades[i] = variarLectura(humedades[i], 3, 10, 95);
         }
 
-        temperaturas[i] = variarLectura(
-            temperaturas[i],
-            0.8,
-            10,
-            42
-        );
+        temperaturas[i] = variarLectura(temperaturas[i], 0.8, 10, 42);
     }
 
     actualizarTodosLosSensores();
-
     evaluarRiegoAutomatico();
 }
-
-/* =====================================
-   9. DEPÓSITO Y CONSUMO
-===================================== */
 
 function actualizarDeposito() {
     const nivel = document.getElementById("nivelAgua");
@@ -259,10 +210,6 @@ function actualizarDeposito() {
     }
 }
 
-/* =====================================
-   10. INTERFAZ GENERAL
-===================================== */
-
 function actualizarInterfaz() {
     const estadoSistema = document.getElementById("estadoSistema");
     const textoSistema = document.getElementById("textoSistema");
@@ -279,7 +226,7 @@ function actualizarInterfaz() {
 
     if (textoSistema) {
         textoSistema.textContent = riegoActivo
-            ? "El sistema de demostración está regando."
+            ? (esp32Conectado ? "Bomba física activada desde ESP32." : "El sistema de demostración está regando.")
             : "El sistema está listo para funcionar.";
     }
 
@@ -308,27 +255,39 @@ function actualizarInterfaz() {
     }
 
     if (notaControl) {
-        notaControl.textContent =
-            modoRiego.value === "automatico"
-                ? "Modo automático: el riego se activa cuando la humedad promedio es inferior al 35% y se detiene al llegar al 60%."
-                : "Modo manual: activa o detén el riego con el botón. Las lecturas son simuladas.";
+        if (modoRiego.value === "automatico") {
+            notaControl.textContent =
+                "Modo automático: el riego se activa cuando la humedad promedio es inferior al 35% y se detiene al llegar al 60%.";
+        } else {
+            notaControl.textContent = esp32Conectado
+                ? "Modo manual conectado por USB: activa o detén la bomba física con el botón."
+                : "Modo manual: activa o detén el riego con el botón. Conecta el ESP32 por USB para lecturas en vivo.";
+        }
     }
 
     actualizarDeposito();
 }
 
-/* =====================================
-   11. ACTIVAR Y DETENER RIEGO
-===================================== */
+async function enviarComandoESP32(comando) {
+    if (!esp32Conectado || !escritorSerial) return;
+
+    try {
+        const datos = new TextEncoder().encode(comando);
+        await escritorSerial.write(datos);
+    } catch (error) {
+        console.error("Error enviando orden al ESP32:", error);
+    }
+}
 
 function cambiarRiego(activar, motivo) {
     if (activar && nivelAgua <= 0) {
         riegoActivo = false;
+        enviarComandoESP32("0");
         actualizarInterfaz();
 
         registrarEvento(
             "Riego bloqueado",
-            "El depósito simulado está vacío."
+            "El depósito está vacío."
         );
 
         return;
@@ -340,6 +299,7 @@ function cambiarRiego(activar, motivo) {
     }
 
     riegoActivo = activar;
+    enviarComandoESP32(activar ? "1" : "0");
 
     actualizarInterfaz();
 
@@ -348,10 +308,6 @@ function cambiarRiego(activar, motivo) {
         motivo
     );
 }
-
-/* =====================================
-   12. CONTROL MANUAL
-===================================== */
 
 botonRiego.addEventListener("click", function() {
     if (modoRiego.value !== "manual") return;
@@ -362,10 +318,6 @@ botonRiego.addEventListener("click", function() {
     );
 });
 
-/* =====================================
-   13. CAMBIAR MODO
-===================================== */
-
 modoRiego.addEventListener("change", function() {
     if (modoRiego.value === "automatico") {
         registrarEvento(
@@ -374,7 +326,6 @@ modoRiego.addEventListener("change", function() {
         );
 
         evaluarRiegoAutomatico();
-
     } else {
         cambiarRiego(false, "Cambio a modo manual.");
 
@@ -386,10 +337,6 @@ modoRiego.addEventListener("change", function() {
 
     actualizarInterfaz();
 });
-
-/* =====================================
-   14. LÓGICA AUTOMÁTICA
-===================================== */
 
 function evaluarRiegoAutomatico() {
     if (modoRiego.value !== "automatico") return;
@@ -407,7 +354,6 @@ function evaluarRiegoAutomatico() {
             true,
             "La humedad promedio de las zonas es inferior al 35%."
         );
-
     } else if (humedadPromedio >= 60 && riegoActivo) {
         cambiarRiego(
             false,
@@ -423,30 +369,146 @@ function evaluarRiegoAutomatico() {
     }
 }
 
-/* =====================================
-   15. BOTÓN ACTUALIZAR LECTURAS
-===================================== */
+function procesarTramaESP32(linea) {
+    try {
+        const datos = JSON.parse(linea);
+
+        if (Array.isArray(datos.temp) && datos.temp.length === 5) {
+            temperaturas = datos.temp.map(Number);
+        }
+
+        if (Array.isArray(datos.tierra) && datos.tierra.length === 5) {
+            humedades = datos.tierra.map(Number);
+        }
+
+        actualizarTodosLosSensores();
+        evaluarRiegoAutomatico();
+        actualizarInterfaz();
+    } catch (e) {
+    }
+}
+
+async function leerBucleSerial() {
+    const decodificador = new TextDecoderStream();
+    puertoSerial.readable.pipeTo(decodificador.writable);
+    lectorSerial = decodificador.readable.getReader();
+
+    let buffer = "";
+
+    try {
+        while (true) {
+            const { value, done } = await lectorSerial.read();
+            if (done) break;
+
+            if (value) {
+                buffer += value;
+                const lineas = buffer.split("\n");
+                buffer = lineas.pop();
+
+                for (const linea of lineas) {
+                    const limpia = linea.trim();
+                    if (limpia.startsWith("{") && limpia.endsWith("}")) {
+                        procesarTramaESP32(limpia);
+                    }
+                }
+            }
+        }
+    } catch (error) {
+        console.error("Lectura USB interrumpida:", error);
+    } finally {
+        esp32Conectado = false;
+        actualizarBotonUSB();
+        actualizarInterfaz();
+    }
+}
+
+async function alternarConexionESP32() {
+    if (!("serial" in navigator)) {
+        alert("Usa Google Chrome o Microsoft Edge en computadora para conectar el ESP32 por USB.");
+        return;
+    }
+
+    if (esp32Conectado) {
+        try {
+            if (lectorSerial) await lectorSerial.cancel();
+            if (escritorSerial) escritorSerial.releaseLock();
+            if (puertoSerial) await puertoSerial.close();
+        } catch (e) {
+        }
+
+        esp32Conectado = false;
+        puertoSerial = null;
+        actualizarBotonUSB();
+        actualizarInterfaz();
+        registrarEvento("ESP32 desconectado", "El panel volvió al modo de respaldo local.");
+        return;
+    }
+
+    try {
+        puertoSerial = await navigator.serial.requestPort();
+        await puertoSerial.open({ baudRate: 115200 });
+
+        escritorSerial = puertoSerial.writable.getWriter();
+        esp32Conectado = true;
+
+        actualizarBotonUSB();
+        actualizarInterfaz();
+        registrarEvento("ESP32 conectado por USB", "Recibiendo lecturas en vivo del invernadero.");
+
+        leerBucleSerial();
+    } catch (error) {
+        console.error("No se conectó el puerto serial:", error);
+    }
+}
+
+function crearBotonUSB() {
+    if (!botonRiego || !("serial" in navigator)) return;
+
+    const btnUSB = document.createElement("button");
+    btnUSB.id = "btnConectarESP32";
+    btnUSB.type = "button";
+    btnUSB.className = botonRiego.className;
+    btnUSB.style.marginTop = "10px";
+    btnUSB.style.background = "#1e88e5";
+    btnUSB.textContent = "Conectar ESP32 (USB)";
+
+    btnUSB.addEventListener("click", alternarConexionESP32);
+    botonRiego.parentNode.insertBefore(btnUSB, botonRiego.nextSibling);
+}
+
+function actualizarBotonUSB() {
+    const btnUSB = document.getElementById("btnConectarESP32");
+    if (!btnUSB) return;
+
+    if (esp32Conectado) {
+        btnUSB.textContent = "ESP32 Conectado (USB)";
+        btnUSB.style.background = "#2e7d32";
+    } else {
+        btnUSB.textContent = "Conectar ESP32 (USB)";
+        btnUSB.style.background = "#1e88e5";
+    }
+}
 
 document.getElementById("actualizarSensores")
     .addEventListener("click", function() {
-
-        simularSensores();
+        if (!esp32Conectado) {
+            simularSensores();
+        } else {
+            actualizarTodosLosSensores();
+        }
 
         registrarEvento(
             "Sensores actualizados",
-            "Se generaron nuevas lecturas para las diez zonas de monitoreo."
+            esp32Conectado
+                ? "Lecturas sincronizadas con el ESP32."
+                : "Se generaron nuevas lecturas de demostración."
         );
 
         actualizarInterfaz();
     });
 
-/* =====================================
-   16. LIMPIAR HISTORIAL
-===================================== */
-
 document.getElementById("limpiarHistorial")
     .addEventListener("click", function() {
-
         listaHistorial.replaceChildren();
 
         const vacio = document.createElement("p");
@@ -456,32 +518,25 @@ document.getElementById("limpiarHistorial")
         listaHistorial.appendChild(vacio);
     });
 
-/* =====================================
-   17. CERRAR SESIÓN
-===================================== */
-
 document.getElementById("cerrarSesion")
     .addEventListener("click", function() {
-
         sessionStorage.removeItem("sesionRiego");
         window.location.replace("login.html");
     });
 
-/* =====================================
-   18. INICIAR PANEL
-===================================== */
-
+crearBotonUSB();
 actualizarTodosLosSensores();
 actualizarInterfaz();
 
 registrarEvento(
     "Sistema iniciado",
-    "Panel de demostración preparado con diez sensores simulados."
+    "Panel preparado. Conecta el ESP32 por USB o usa el modo local."
 );
 
-/* Simulación automática cada 3 segundos */
 setInterval(function() {
-    simularSensores();
+    if (!esp32Conectado) {
+        simularSensores();
+    }
 
     if (riegoActivo) {
         nivelAgua = Math.max(0, nivelAgua - 1);
@@ -489,5 +544,4 @@ setInterval(function() {
     }
 
     actualizarInterfaz();
-
 }, 3000);
