@@ -1,4 +1,5 @@
 
+/// Ajustes Panel Ian ;)
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -13,8 +14,8 @@
 
     <header class="encabezado">
         <a href="panel.html" class="logo">            
-        <img src="logo.jpg" alt="Logo" width="50">
-</a>
+            <img src="logo.jpg" alt="Logo" width="50">
+        </a>
 
         <div class="usuario-menu">
             <span class="estado-conexion">
@@ -68,169 +69,216 @@
             </div>
 
             <section class="sensores-seccion">
+                <div class="titulo-sensores">
+                    <h2>Humedad del suelo</h2>
+                    <p>Monitoreo individual de las cinco zonas de riego.</p>
+                </div>
 
-    <div class="titulo-sensores">
-        <h2>Humedad del suelo</h2>
-        <p>Monitoreo individual de las cinco zonas de riego.</p>
-    </div>
+                <div class="carrusel-sensores" id="carruselHumedad">
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de humedad 1</span>
+                        <strong id="humedad1">--%</strong>
+                        <div class="sensor-barra">
+                            <div id="barraHumedad1"></div>
+                        </div>
+                        <p id="estadoHumedad1">Esperando lectura...</p>
+                    </article>
 
-    <div class="carrusel-sensores" id="carruselHumedad">
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de humedad 2</span>
+                        <strong id="humedad2">--%</strong>
+                        <div class="sensor-barra">
+                            <div id="barraHumedad2"></div>
+                        </div>
+                        <p id="estadoHumedad2">Esperando lectura...</p>
+                    </article>
 
-        <article class="tarjeta-sensor">
-            <span>Sensor de humedad 1</span>
-            <strong id="humedad1">--%</strong>
-            <div class="sensor-barra">
-                <div id="barraHumedad1"></div>
-            </div>
-            <p id="estadoHumedad1">Esperando lectura...</p>
-        </article>
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de humedad 3</span>
+                        <strong id="humedad3">--%</strong>
+                        <div class="sensor-barra">
+                            <div id="barraHumedad3"></div>
+                        </div>
+                        <p id="estadoHumedad3">Esperando lectura...</p>
+                    </article>
 
-        <article class="tarjeta-sensor">
-            <span>Sensor de humedad 2</span>
-            <strong id="humedad2">--%</strong>
-            <div class="sensor-barra">
-                <div id="barraHumedad2"></div>
-            </div>
-            <p id="estadoHumedad2">Esperando lectura...</p>
-        </article>
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de humedad 4</span>
+                        <strong id="humedad4">--%</strong>
+                        <div class="sensor-barra">
+                            <div id="barraHumedad4"></div>
+                        </div>
+                        <p id="estadoHumedad4">Esperando lectura...</p>
+                    </article>
 
-        <article class="tarjeta-sensor">
-            <span>Sensor de humedad 3</span>
-            <strong id="humedad3">--%</strong>
-            <div class="sensor-barra">
-                <div id="barraHumedad3"></div>
-            </div>
-            <p id="estadoHumedad3">Esperando lectura...</p>
-        </article>
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de humedad 5</span>
+                        <strong id="humedad5">--%</strong>
+                        <div class="sensor-barra">
+                            <div id="barraHumedad5"></div>
+                        </div>
+                        <p id="estadoHumedad5">Esperando lectura...</p>
+                    </article>
+                </div>
 
-        <article class="tarjeta-sensor">
-            <span>Sensor de humedad 4</span>
-            <strong id="humedad4">--%</strong>
-            <div class="sensor-barra">
-                <div id="barraHumedad4"></div>
-            </div>
-            <p id="estadoHumedad4">Esperando lectura...</p>
-        </article>
+                <p class="indicacion-carrusel">
+                    ← Desliza para cambiar de sensor →
+                </p>
+            </section>
 
-        <article class="tarjeta-sensor">
-            <span>Sensor de humedad 5</span>
-            <strong id="humedad5">--%</strong>
-            <div class="sensor-barra">
-                <div id="barraHumedad5"></div>
-            </div>
-            <p id="estadoHumedad5">Esperando lectura...</p>
-        </article>
+            <section class="sensores-seccion">
+                <div class="titulo-sensores">
+                    <h2>Temperatura ambiental</h2>
+                    <p>Monitoreo individual de las cinco zonas.</p>
+                </div>
 
-    </div>
+                <div class="carrusel-sensores" id="carruselTemperatura">
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de temperatura 1</span>
+                        <strong id="temperatura1">-- °C</strong>
+                        <div class="sensor-barra">
+                            <div id="barraTemperatura1"></div>
+                        </div>
+                        <p id="estadoTemperatura1">Esperando lectura...</p>
+                    </article>
 
-    <p class="indicacion-carrusel">
-        ← Desliza para cambiar de sensor →
-    </p>
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de temperatura 2</span>
+                        <strong id="temperatura2">-- °C</strong>
+                        <div class="sensor-barra">
+                            <div id="barraTemperatura2"></div>
+                        </div>
+                        <p id="estadoTemperatura2">Esperando lectura...</p>
+                    </article>
 
-</section>
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de temperatura 3</span>
+                        <strong id="temperatura3">-- °C</strong>
+                        <div class="sensor-barra">
+                            <div id="barraTemperatura3"></div>
+                        </div>
+                        <p id="estadoTemperatura3">Esperando lectura...</p>
+                    </article>
 
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de temperatura 4</span>
+                        <strong id="temperatura4">-- °C</strong>
+                        <div class="sensor-barra">
+                            <div id="barraTemperatura4"></div>
+                        </div>
+                        <p id="estadoTemperatura4">Esperando lectura...</p>
+                    </article>
 
-<section class="sensores-seccion">
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de temperatura 5</span>
+                        <strong id="temperatura5">-- °C</strong>
+                        <div class="sensor-barra">
+                            <div id="barraTemperatura5"></div>
+                        </div>
+                        <p id="estadoTemperatura5">Esperando lectura...</p>
+                    </article>
+                </div>
 
-    <div class="titulo-sensores">
-        <h2>Temperatura ambiental</h2>
-        <p>Monitoreo individual de las cinco zonas.</p>
-    </div>
+                <p class="indicacion-carrusel">
+                    ← Desliza para cambiar de sensor →
+                </p>
+            </section>
 
-    <div class="carrusel-sensores" id="carruselTemperatura">
+            <section class="sensores-seccion">
+                <div class="titulo-sensores">
+                    <h2>Humedad ambiental</h2>
+                    <p>Monitoreo individual de las cinco zonas.</p>
+                </div>
 
-        <article class="tarjeta-sensor">
-            <span>Sensor de temperatura 1</span>
-            <strong id="temperatura1">-- °C</strong>
-            <div class="sensor-barra">
-                <div id="barraTemperatura1"></div>
-            </div>
-            <p id="estadoTemperatura1">Esperando lectura...</p>
-        </article>
+                <div class="carrusel-sensores" id="carruselHumedadAmb">
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de humedad ambiental 1</span>
+                        <strong id="humedadAmb1">--%</strong>
+                        <div class="sensor-barra">
+                            <div id="barraHumedadAmb1"></div>
+                        </div>
+                        <p id="estadoHumedadAmb1">Esperando lectura...</p>
+                    </article>
 
-        <article class="tarjeta-sensor">
-            <span>Sensor de temperatura 2</span>
-            <strong id="temperatura2">-- °C</strong>
-            <div class="sensor-barra">
-                <div id="barraTemperatura2"></div>
-            </div>
-            <p id="estadoTemperatura2">Esperando lectura...</p>
-        </article>
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de humedad ambiental 2</span>
+                        <strong id="humedadAmb2">--%</strong>
+                        <div class="sensor-barra">
+                            <div id="barraHumedadAmb2"></div>
+                        </div>
+                        <p id="estadoHumedadAmb2">Esperando lectura...</p>
+                    </article>
 
-        <article class="tarjeta-sensor">
-            <span>Sensor de temperatura 3</span>
-            <strong id="temperatura3">-- °C</strong>
-            <div class="sensor-barra">
-                <div id="barraTemperatura3"></div>
-            </div>
-            <p id="estadoTemperatura3">Esperando lectura...</p>
-        </article>
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de humedad ambiental 3</span>
+                        <strong id="humedadAmb3">--%</strong>
+                        <div class="sensor-barra">
+                            <div id="barraHumedadAmb3"></div>
+                        </div>
+                        <p id="estadoHumedadAmb3">Esperando lectura...</p>
+                    </article>
 
-        <article class="tarjeta-sensor">
-            <span>Sensor de temperatura 4</span>
-            <strong id="temperatura4">-- °C</strong>
-            <div class="sensor-barra">
-                <div id="barraTemperatura4"></div>
-            </div>
-            <p id="estadoTemperatura4">Esperando lectura...</p>
-        </article>
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de humedad ambiental 4</span>
+                        <strong id="humedadAmb4">--%</strong>
+                        <div class="sensor-barra">
+                            <div id="barraHumedadAmb4"></div>
+                        </div>
+                        <p id="estadoHumedadAmb4">Esperando lectura...</p>
+                    </article>
 
-        <article class="tarjeta-sensor">
-            <span>Sensor de temperatura 5</span>
-            <strong id="temperatura5">-- °C</strong>
-            <div class="sensor-barra">
-                <div id="barraTemperatura5"></div>
-            </div>
-            <p id="estadoTemperatura5">Esperando lectura...</p>
-        </article>
+                    <article class="tarjeta-sensor">
+                        <span>Sensor de humedad ambiental 5</span>
+                        <strong id="humedadAmb5">--%</strong>
+                        <div class="sensor-barra">
+                            <div id="barraHumedadAmb5"></div>
+                        </div>
+                        <p id="estadoHumedadAmb5">Esperando lectura...</p>
+                    </article>
+                </div>
 
-    </div>
-
-    <p class="indicacion-carrusel">
-        ← Desliza para cambiar de sensor →
-    </p>
-
-</section>
+                <p class="indicacion-carrusel">
+                    ← Desliza para cambiar de sensor →
+                </p>
+            </section>
                 
-<article class="sensor tarjeta-panel">
-    <div class="sensor-icono">▤</div>
-    <p>Depósito de agua</p>
+            <article class="sensor tarjeta-panel">
+                <div class="sensor-icono">▤</div>
+                <p>Depósito de agua</p>
 
-    <strong>
-        <span id="nivelAgua">78</span><small>%</small>
-    </strong>
+                <strong>
+                    <span id="nivelAgua">78</span><small>%</small>
+                </strong>
 
-    <div class="deposito">
-        <div id="aguaVisual" class="agua-visual">
-            <div class="ola ola-uno"></div>
-            <div class="ola ola-dos"></div>
-        </div>
-
-        <span class="deposito-porcentaje" id="porcentajeDeposito">
-            78%
-        </span>
-    </div>
-
-    <div class="barra">
-        <div id="barraAgua" class="barra-valor"></div>
-    </div>
-
-    <span id="estadoAgua" class="estado-sensor">
-        Nivel suficiente
-    </span>
-</article>
-
-
-                <article class="sensor tarjeta-panel">
-                    <div class="sensor-icono">◷</div>
-                    <p>Consumo de agua</p>
-                    <strong><span id="consumo">0.0</span><small> L</small></strong>
-                    <div class="barra">
-                        <div id="barraConsumo" class="barra-valor"></div>
+                <div class="deposito">
+                    <div id="aguaVisual" class="agua-visual">
+                        <div class="ola ola-uno"></div>
+                        <div class="ola ola-dos"></div>
                     </div>
-                    <span class="texto-secundario">Consumo simulado de esta sesión</span>
-                </article>
-            </div>
+
+                    <span class="deposito-porcentaje" id="porcentajeDeposito">
+                        78%
+                    </span>
+                </div>
+
+                <div class="barra">
+                    <div id="barraAgua" class="barra-valor"></div>
+                </div>
+
+                <span id="estadoAgua" class="estado-sensor">
+                    Nivel suficiente
+                </span>
+            </article>
+
+            <article class="sensor tarjeta-panel">
+                <div class="sensor-icono">◷</div>
+                <p>Consumo de agua</p>
+                <strong><span id="consumo">0.0</span><small> L</small></strong>
+                <div class="barra">
+                    <div id="barraConsumo" class="barra-valor"></div>
+                </div>
+                <span class="texto-secundario">Consumo simulado de esta sesión</span>
+            </article>
 
             <p class="aviso-demo">
                 Estas lecturas son de demostración. No proceden de sensores reales.
@@ -284,7 +332,7 @@
 
     <footer class="pie">
         <a href="panel.html" class="logo">
-        <img src="logo.jpg" alt="Logo" width="50">
+            <img src="logo.jpg" alt="Logo" width="50">
         </a>
         <p>Control de recursos hídricos</p>
         <a href="index.html" class="volver-arriba">Página principal ↑</a>
