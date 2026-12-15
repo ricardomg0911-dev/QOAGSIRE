@@ -1,4 +1,3 @@
-/// Panel.js Ian Act
 
 if (sessionStorage.getItem("sesionRiego") !== "activa") {
     window.location.replace("login.html");
