@@ -1,3 +1,5 @@
+/// Panel.js Ian Act
+
 if (sessionStorage.getItem("sesionRiego") !== "activa") {
     window.location.replace("login.html");
 }
@@ -8,6 +10,7 @@ let consumo = 0;
 
 let humedades = [45, 32, 60, 25, 52];
 let temperaturas = [24.5, 26.0, 23.8, 29.1, 25.3];
+let humedadesAmb = [55, 58, 52, 61, 56];
 
 let puertoSerial = null;
 let lectorSerial = null;
@@ -129,10 +132,45 @@ function actualizarTemperatura(numero, valor) {
     estado.textContent = texto;
 }
 
+function actualizarHumedadAmb(numero, valor) {
+    const lectura = document.getElementById("humedadAmb" + numero);
+    const barra = document.getElementById("barraHumedadAmb" + numero);
+    const estado = document.getElementById("estadoHumedadAmb" + numero);
+
+    if (!lectura || !barra || !estado) return;
+
+    valor = Math.max(0, Math.min(100, Number(valor)));
+
+    lectura.textContent = valor.toFixed(0) + "%";
+    barra.style.width = valor + "%";
+
+    let color;
+    let texto;
+
+    if (valor < 35) {
+        color = "#ef5350";
+        texto = "Ambiente seco";
+    } else if (valor < 45) {
+        color = "#ffb74d";
+        texto = "Humedad ambiental baja";
+    } else if (valor <= 75) {
+        color = "#66bb6a";
+        texto = "Humedad ambiental adecuada";
+    } else {
+        color = "#42bde8";
+        texto = "Ambiente muy húmedo";
+    }
+
+    barra.style.background = color;
+    estado.style.color = color;
+    estado.textContent = texto;
+}
+
 function actualizarTodosLosSensores() {
     for (let i = 0; i < 5; i++) {
         actualizarHumedad(i + 1, humedades[i]);
         actualizarTemperatura(i + 1, temperaturas[i]);
+        actualizarHumedadAmb(i + 1, humedadesAmb[i]);
     }
 }
 
@@ -154,6 +192,7 @@ function simularSensores() {
         }
 
         temperaturas[i] = variarLectura(temperaturas[i], 0.8, 10, 42);
+        humedadesAmb[i] = variarLectura(humedadesAmb[i], 2, 20, 90);
     }
 
     actualizarTodosLosSensores();
@@ -375,6 +414,10 @@ function procesarTramaESP32(linea) {
 
         if (Array.isArray(datos.temp) && datos.temp.length === 5) {
             temperaturas = datos.temp.map(Number);
+        }
+
+        if (Array.isArray(datos.hum) && datos.hum.length === 5) {
+            humedadesAmb = datos.hum.map(Number);
         }
 
         if (Array.isArray(datos.tierra) && datos.tierra.length === 5) {
